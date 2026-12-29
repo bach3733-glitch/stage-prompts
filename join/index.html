@@ -22,6 +22,9 @@ ol{margin:0;padding-left:1.3em}li{margin:5px 0}
 iframe{display:block;width:100%;height:1750px;border:0;background:#fff}
 .wait{background:var(--soft);border-radius:6px;padding:18px}
 a{color:inherit;font-weight:700;text-underline-offset:4px}
+iframe.sent{height:470px}
+.done{background:var(--soft);border-radius:6px;padding:20px;text-align:center}.done p{margin:0 0 14px}
+.btn{display:inline-block;background:var(--btn);color:var(--bt);text-decoration:none;font-size:18px;padding:13px 26px;border-radius:6px}
 .sub{color:var(--sub);font-size:15px}
 :focus-visible{outline:3px solid #e8452c;outline-offset:2px}
 [hidden]{display:none!important}
@@ -37,21 +40,31 @@ footer{background:#1b1430;color:#f7f1e3;padding-block:28px;font-size:15px}footer
 <ol>
 <li>아래 신청서를 작성해 제출합니다.</li>
 <li>제출한 뒤 나오는 화면에서 암호를 복사합니다.</li>
-<li>신청서 아래의 ‘프롬프트 모음 열기’를 눌러 암호를 입력합니다. 같은 기기에서는 다시 묻지 않습니다.</li>
+<li>바로 아래에 나오는 ‘프롬프트 모음 열기’를 눌러 암호를 입력합니다. 같은 기기에서는 다시 묻지 않습니다.</li>
 </ol>
 <h2>신청서</h2>
 <p id="wait" class="wait">신청서를 준비하고 있습니다. 조금 뒤에 다시 찾아 주세요.</p>
 <div id="box" hidden>
-<iframe id="form" title="프롬프트 모음 신청서"></iframe>
-<p class="sub">신청서가 보이지 않으면 <a id="open" target="_blank" rel="noopener">새 창에서 열어 주세요</a>.</p>
+<div id="form"></div>
+<p id="help" class="sub">신청서가 보이지 않으면 <a id="open" target="_blank" rel="noopener">새 창에서 열어 주세요</a>.</p>
 </div>
-<p>암호를 받으셨다면 <a href="../">프롬프트 모음 열기</a></p>
+<div id="done" class="done" hidden>
+<p>위에 나온 <b>암호를 복사</b>하신 뒤, 아래 버튼을 눌러 붙여 넣어 주세요.</p>
+<a class="btn" href="../">프롬프트 모음 열기</a>
+</div>
+<p id="have">암호를 받으셨다면 <a href="../">프롬프트 모음 열기</a></p>
 </main>
 <footer><p>신청 내용은 구글 폼으로 받으며, 이 페이지에는 저장하지 않습니다.</p><p>이근영 유아음악연구소 | i_bebemusic@naver.com</p><p>© 2026 이근영</p></footer>
 <script>
 // 구글 폼 주소. 비어 있으면 '준비 중' 안내가 보입니다.
 const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSeI0ApqlzWeYPWdKnASQAavph_X2FmdGttAwEEVbajwJG2qZA/viewform';
-if(/^https:\/\/docs\.google\.com\/forms\//.test(FORM_URL)){const u=FORM_URL.split('?')[0];document.getElementById('form').src=u+'?embedded=true';document.getElementById('open').href=u;document.getElementById('box').hidden=false;document.getElementById('wait').hidden=true}
+const $=id=>document.getElementById(id);
+if(/^https:\/\/docs\.google\.com\/forms\//.test(FORM_URL)){
+  const u=FORM_URL.split('?')[0],f=document.createElement('iframe');let n=0;
+  f.title='프롬프트 모음 신청서';f.src=u+'?embedded=true';
+  // 처음 열릴 때 한 번, 제출한 뒤에 다시 한 번 불러옵니다. 두 번째부터 링크 버튼을 보여 줍니다.
+  f.addEventListener('load',()=>{if(++n<2)return;f.classList.add('sent');$('done').hidden=false;$('have').hidden=$('help').hidden=true;f.scrollIntoView({block:'start'})});
+  $('form').append(f);$('open').href=u;$('box').hidden=false;$('wait').hidden=true}
 </script>
 </body>
 </html>
